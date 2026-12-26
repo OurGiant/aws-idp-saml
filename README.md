@@ -349,7 +349,7 @@ To encrypt credentials for transfer to another system, first generate an RSA key
 python keygen.py
 ```
 
-You will be prompted for a passphrase to protect the private key. Keys are saved to `~/.aws/public_key.pem` and `~/.aws/private_key.pem` with appropriate file permissions.
+You will be asked to enter a passphrase twice to protect the private key. If you leave it blank, you'll be asked to confirm saving the key without encryption. Keys are saved to `~/.aws/public_key.pem` and `~/.aws/private_key.pem` with appropriate file permissions.
 
 Then use the `--encrypted` flag when running the utility:
 
