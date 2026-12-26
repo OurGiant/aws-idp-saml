@@ -19,6 +19,24 @@ def signal_handler(sig, frame):
 # Register the signal handler
 signal.signal(signal.SIGINT, signal_handler)
 
+
+def prompt_for_passphrase():
+    """
+    Ask for the private key's passphrase, entered twice so that a typo can't lock the user out.
+
+    Returns:
+        bytes: The passphrase, or None if the user confirmed saving the key without one.
+    """
+    while True:
+        passphrase = getpass("Passphrase: ")
+        if passphrase != getpass("Confirm passphrase: "):
+            print("The passphrases don't match, please try again.")
+        elif passphrase:
+            return passphrase.encode()
+        elif input("Save the private key WITHOUT encryption? [y/N] ").strip().lower() in ("y", "yes"):
+            return None
+
+
 # User's dotaws directory is a safe location to store keys
 home = str(Path.home())
 AWSRoot = home + "/.aws/"
@@ -37,10 +55,11 @@ try:
 
     # Prompt for passphrase to encrypt private key
     print("\nEnter a passphrase to encrypt your private key (leave blank for no encryption - NOT RECOMMENDED):")
-    passphrase = getpass("Passphrase: ").encode() if getpass("Passphrase: ") else None
+    passphrase = prompt_for_passphrase()
+    protection = "encrypted" if passphrase else "NOT encrypted"
 
     # Save the private key with encryption
-    print(f"Saving encrypted private key to {private_key_file}")
+    print(f"Saving private key ({protection}) to {private_key_file}")
     with open(private_key_file, "wb") as f:
         encryption = BestAvailableEncryption(passphrase) if passphrase else serialization.NoEncryption()
         f.write(private_key.private_bytes(
@@ -64,7 +83,7 @@ try:
     os.chmod(public_key_file, 0o644)
 
     print("\nKey generation complete!")
-    print(f"Private key: {private_key_file} (encrypted, 0600 permissions)")
+    print(f"Private key: {private_key_file} ({protection}, 0600 permissions)")
     print(f"Public key: {public_key_file} (0644 permissions)")
 
 except KeyboardInterrupt:
